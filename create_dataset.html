@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Dataset - Face Recognition</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+     body {
+    background-color: #121212;
+    font-family: 'Arial', sans-serif;
+    color: #e0e0e0;
+}
+.header {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    color: #e0e0e0;
+    padding: 1.5rem 0;
+    margin-bottom: 2rem;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+}
+.card {
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+    margin-bottom: 2rem;
+    background-color: #1e1e30;
+    border: 1px solid #2d4263;
+}
+.card-title {
+    color: #7ee8fa;
+    text-shadow: 0 0 5px rgba(126, 232, 250, 0.3);
+}
+.form-control {
+    background-color: #2c2c44;
+    border: 1px solid #2d4263;
+    color: #e0e0e0;
+}
+.form-control:focus {
+    border-color: #7ee8fa;
+    box-shadow: 0 0 0 0.25rem rgba(126, 232, 250, 0.25);
+    background-color: #2c2c44;
+    color: #e0e0e0;
+}
+.form-text {
+    color: #a5a5a5;
+}
+.btn-primary {
+    background: linear-gradient(to right, #00b4db, #0083b0);
+    border: none;
+    color: white;
+    box-shadow: 0 4px 10px rgba(0, 180, 219, 0.3);
+    transition: all 0.3s ease;
+}
+.btn-primary:hover {
+    background: linear-gradient(to right, #0083b0, #00b4db);
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px rgba(0, 180, 219, 0.4);
+}
+.footer {
+    background-color: #0f0f1a;
+    color: #a5a5a5;
+    padding: 1rem 0;
+    margin-top: 3rem;
+    border-top: 1px solid #2d4263;
+}
+.instructions {
+    background-color: #16213e;
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    border: 1px solid #2d4263;
+}
+.step {
+    margin-bottom: 1rem;
+    color: #e0e0e0;
+}
+.step-number {
+    display: inline-block;
+    width: 30px;
+    height: 30px;
+    line-height: 30px;
+    text-align: center;
+    background: linear-gradient(to right, #00b4db, #0083b0);
+    color: white;
+    border-radius: 50%;
+    margin-right: 10px;
+    box-shadow: 0 2px 5px rgba(0, 180, 219, 0.3);
+}
+h1, h5 {
+    color: #7ee8fa;
+    text-shadow: 0 0 10px rgba(126, 232, 250, 0.4);
+}
+.alert-info {
+    background-color: #16213e;
+    color: #64dfdf;
+    border-color: #2d4263;
+}
+.btn-outline-light {
+    border-color: #7ee8fa;
+    color: #7ee8fa;
+}
+.btn-outline-light:hover {
+    background-color: #7ee8fa;
+    color: #16213e;
+}
+.card-body {
+    color: #e0e0e0;
+}
+label {
+    color: #8ecae6;
+}
+.form-label {
+    margin-bottom: 0.5rem;
+}
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1><i class="fas fa-camera me-2"></i>Create Dataset</h1>
+                    <p class="mb-0">Capture images for face recognition training</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <a href="/dashboard" class="btn btn-outline-light">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title mb-4">Enter Person Details</h5>
+                        
+                        <!-- Flask Flash Messages -->
+                        {% with messages = get_flashed_messages(with_categories=true) %}
+                            {% if messages %}
+                                {% for category, message in messages %}
+                                    <div class="alert alert-{{ category }}" role="alert">
+                                        {{ message }}
+                                    </div>
+                                {% endfor %}
+                            {% endif %}
+                        {% endwith %}
+                        
+                        <form action="/create_dataset" method="post">
+                            <div class="mb-3">
+                                <label for="person_name" class="form-label">Person Name</label>
+                                <input type="text" class="form-control" id="person_name" name="person_name" required placeholder="Enter full name">
+                                <div class="form-text">This name will be used to identify the person in the system.</div>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-camera me-2"></i>Start Capturing
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="instructions">
+                    <h5 class="mb-3">Instructions</h5>
+                    
+                    <div class="step">
+                        <span class="step-number">1</span>
+                        <span>Enter the person's full name in the form.</span>
+                    </div>
+                    
+                    <div class="step">
+                        <span class="step-number">2</span>
+                        <span>Click on "Start Capturing" to begin the image capture process.</span>
+                    </div>
+                    
+                    <div class="step">
+                        <span class="step-number">3</span>
+                        <span>In the next screen, capture multiple images of the person's face from different angles.</span>
+                    </div>
+                    
+                    <div class="step">
+                        <span class="step-number">4</span>
+                        <span>Try to capture at least 10-20 images for better recognition accuracy.</span>
+                    </div>
+                    
+                    <div class="step">
+                        <span class="step-number">5</span>
+                        <span>Once done, train the model to recognize the person.</span>
+                    </div>
+                    
+                    <div class="alert alert-info mt-3" role="alert">
+                        <i class="fas fa-info-circle me-2"></i>Make sure there is good lighting and the person's face is clearly visible.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer mt-5">
+        <div class="container text-center">
+            <p>&copy; 2025 Face Recognition System | Fatima Abdul Raheem & Abdullah Shahzad</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

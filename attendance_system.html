@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            background-color: #121212;
+            font-family: 'Arial', sans-serif;
+            color: #e0e0e0;
+        }
+        .header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #e0e0e0;
+            padding: 1.5rem 0;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+        }
+        .video-container {
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+            background-color: #000;
+            margin-bottom: 2rem;
+            border: 1px solid #2d4263;
+        }
+        .video-feed {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        .controls {
+            background-color: #1e1e30;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            margin-bottom: 2rem;
+            border: 1px solid #2d4263;
+            text-align: center;
+        }
+        .status-panel {
+            background-color: #1e1e30;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            border: 1px solid #2d4263;
+            margin-bottom: 2rem;
+        }
+        .status-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #c6a0f6;
+            text-shadow: 0 0 5px rgba(198, 160, 246, 0.3);
+        }
+        .attendance-list {
+            max-height: 300px;
+            overflow-y: auto;
+            border-radius: 5px;
+            background-color: #0f152a;
+            padding: 10px;
+            border: 1px solid #2d4263;
+        }
+        .attendance-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0.8rem;
+            border-bottom: 1px solid #2d4263;
+            margin-bottom: 0.5rem;
+            border-radius: 5px;
+            background-color: #1a2342;
+        }
+        .attendance-item:last-child {
+            margin-bottom: 0;
+            border-bottom: none;
+        }
+        .person-name {
+            font-weight: 600;
+            color: #7ee8fa;
+            text-shadow: 0 0 5px rgba(126, 232, 250, 0.3);
+        }
+        .timestamp {
+            color: #a5a5a5;
+            font-size: 0.9rem;
+        }
+        .btn-stop {
+            background: linear-gradient(to right, #ff416c, #ff4b2b);
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            box-shadow: 0 4px 10px rgba(255, 65, 108, 0.3);
+            transition: all 0.3s ease;
+        }
+        .btn-stop:hover {
+            background: linear-gradient(to right, #ff4b2b, #ff416c);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(255, 65, 108, 0.4);
+        }
+        .footer {
+            background-color: #0f0f1a;
+            color: #a5a5a5;
+            padding: 1rem 0;
+            margin-top: 3rem;
+            border-top: 1px solid #2d4263;
+        }
+        .alert-info {
+            background-color: #16213e;
+            color: #64dfdf;
+            border-color: #2d4263;
+            text-shadow: 0 0 5px rgba(100, 223, 223, 0.2);
+        }
+        .alert-warning {
+            background-color: #272121;
+            color: #ffd166;
+            border-color: #3d3c2b;
+            text-shadow: 0 0 5px rgba(255, 209, 102, 0.2);
+        }
+        .badge {
+            padding: 0.5rem 0.8rem;
+            font-size: 1rem;
+            border-radius: 50px;
+            font-weight: 600;
+        }
+        .badge-success {
+            background: linear-gradient(to right, #11998e, #38ef7d);
+            color: white;
+            text-shadow: 0 0 5px rgba(17, 153, 142, 0.3);
+        }
+        .badge-danger {
+            background: linear-gradient(to right, #ff416c, #ff4b2b);
+            color: white;
+            text-shadow: 0 0 5px rgba(255, 65, 108, 0.3);
+        }
+        h1, h2, h5 {
+            color: #7ee8fa;
+            text-shadow: 0 0 10px rgba(126, 232, 250, 0.4);
+        }
+        .btn-outline-light {
+            border-color: #7ee8fa;
+            color: #7ee8fa;
+        }
+        .btn-outline-light:hover {
+            background-color: #7ee8fa;
+            color: #16213e;
+        }
+        .info-container {
+            background-color: #16213e;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid #2d4263;
+        }
+        .intruder-alert {
+            background-color: #270e0e;
+            border: 1px solid #5e1818;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+        }
+        .intruder-alert h5 {
+            color: #ff7f7f;
+            text-shadow: 0 0 10px rgba(255, 127, 127, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1><i class="fas fa-user-check me-2"></i>Attendance System</h1>
+                    <p class="mb-0">Automatic face recognition-based attendance tracking</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <a href="/applications" class="btn btn-outline-light">
+                        <i class="fas fa-th-large me-2"></i>Applications
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="video-container">
+                    <img src="{{ url_for('video_feed') }}" class="video-feed" alt="Video Feed">
+                </div>
+
+                <div class="controls">
+                    <a href="/stop_capture" class="btn btn-stop btn-lg">
+                        <i class="fas fa-stop-circle me-2"></i>Stop Attendance System
+                    </a>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="status-panel">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <p class="status-title mb-0"><i class="fas fa-clipboard-list me-2"></i>Attendance Log</p>
+                        <span class="badge badge-success" id="attendance-count">0</span>
+                    </div>
+                    
+                    <div class="attendance-list" id="attendance-list">
+                        <div class="text-center my-4 text-muted">
+                            <i class="fas fa-user-clock fa-2x mb-2"></i>
+                            <p>Waiting for attendees...</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="intruder-alert" id="intruder-container" style="display: none;">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Intruder Alerts</h5>
+                        <span class="badge badge-danger" id="intruder-count">0</span>
+                    </div>
+                    <p>Unknown faces have been detected and saved. Email alerts have been sent.</p>
+                </div>
+                
+                <div class="info-container mt-4">
+                    <h5 class="mb-3">System Information</h5>
+                    <p>This system automatically marks attendance when it recognizes a registered face. Unrecognized faces are logged as potential intruders, and alerts are sent via email.</p>
+                    
+                    <div class="alert alert-info mt-3" role="alert">
+                        <i class="fas fa-info-circle me-2"></i>Make sure the face recognition model is trained with all expected attendees for the system to work correctly.
+                    </div>
+                    
+                    <div class="alert alert-warning mt-3" role="alert">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Attendance data is saved to <strong>attendance.csv</strong> file and can be exported for record-keeping.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer mt-5">
+        <div class="container text-center">
+            <p>&copy; 2025 AI Applications | Attendance System</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const attendanceList = document.getElementById('attendance-list');
+            const attendanceCount = document.getElementById('attendance-count');
+            const intruderContainer = document.getElementById('intruder-container');
+            const intruderCount = document.getElementById('intruder-count');
+            
+            // Function to update attendance list
+            function updateAttendance() {
+                fetch('/get_attendance_data')
+                    .then(response => response.json())
+                    .then(data => {
+                        // Update attendance count
+                        attendanceCount.textContent = data.total_count;
+                        
+                        // If there's attendance data
+                        if (data.attendance.length > 0) {
+                            // Clear the list
+                            attendanceList.innerHTML = '';
+                            
+                            // Add each attendance entry
+                            data.attendance.forEach(entry => {
+                                const attendanceItem = document.createElement('div');
+                                attendanceItem.className = 'attendance-item';
+                                attendanceItem.innerHTML = `
+                                    <span class="person-name">${entry.name}</span>
+                                    <span class="timestamp">${entry.time}</span>
+                                `;
+                                attendanceList.appendChild(attendanceItem);
+                            });
+                        } else {
+                            // Show waiting message
+                            attendanceList.innerHTML = `
+                                <div class="text-center my-4 text-muted">
+                                    <i class="fas fa-user-clock fa-2x mb-2"></i>
+                                    <p>Waiting for attendees...</p>
+                                </div>
+                            `;
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error fetching attendance data:', error);
+                    });
+            }
+            
+            // Function to check for intruders
+            function checkIntruders() {
+                fetch('/get_intruder_images')
+                    .then(response => response.json())
+                    .then(data => {
+                        intruderCount.textContent = data.count;
+                        
+                        // Show intruder container if there are intruders
+                        if (data.count > 0) {
+                            intruderContainer.style.display = 'block';
+                        } else {
+                            intruderContainer.style.display = 'none';
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error fetching intruder data:', error);
+                    });
+            }
+            
+            // Update attendance list and check intruders initially
+            updateAttendance();
+            checkIntruders();
+            
+            // Update every 5 seconds
+            setInterval(() => {
+                updateAttendance();
+                checkIntruders();
+            }, 5000);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Face Recognition - Real-time Detection</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+      body {
+    background-color: #121212;
+    font-family: 'Arial', sans-serif;
+    color: #e0e0e0;
+}
+.header {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    color: #e0e0e0;
+    padding: 1.5rem 0;
+    margin-bottom: 2rem;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+}
+.video-container {
+    position: relative;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    background-color: #000;
+    margin-bottom: 2rem;
+    border: 1px solid #2d4263;
+}
+.video-feed {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+.controls {
+    background-color: #1e1e30;
+    padding: 1.5rem;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+    margin-bottom: 2rem;
+    border: 1px solid #2d4263;
+}
+.status-panel {
+    background-color: #1e1e30;
+    padding: 1.5rem;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+    border: 1px solid #2d4263;
+}
+.status-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    color: #c6a0f6;
+    text-shadow: 0 0 5px rgba(198, 160, 246, 0.3);
+}
+.status-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #2d4263;
+}
+.status-item:last-child {
+    border-bottom: none;
+}
+.status-label {
+    font-weight: 500;
+    color: #8ecae6;
+}
+.status-value {
+    font-weight: 600;
+    color: #7ee8fa;
+    text-shadow: 0 0 5px rgba(126, 232, 250, 0.3);
+}
+.btn-stop {
+    background: linear-gradient(to right, #ff416c, #ff4b2b);
+    border: none;
+    color: white;
+    font-weight: 600;
+    padding: 0.75rem 1.5rem;
+    border-radius: 50px;
+    box-shadow: 0 4px 10px rgba(255, 65, 108, 0.3);
+    transition: all 0.3s ease;
+}
+.btn-stop:hover {
+    background: linear-gradient(to right, #ff4b2b, #ff416c);
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px rgba(255, 65, 108, 0.4);
+}
+.footer {
+    background-color: #0f0f1a;
+    color: #a5a5a5;
+    padding: 1rem 0;
+    margin-top: 3rem;
+    border-top: 1px solid #2d4263;
+}
+.info-container {
+    background-color: #16213e;
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    border: 1px solid #2d4263;
+}
+.recognition-log {
+    background-color: #0a0a15;
+    color: #e0e0e0;
+    border-radius: 10px;
+    padding: 1rem;
+    height: 200px;
+    overflow-y: auto;
+    font-family: monospace;
+    margin-top: 1rem;
+    border: 1px solid #2d4263;
+}
+.log-entry {
+    margin-bottom: 0.5rem;
+    border-bottom: 1px solid #2d4263;
+    padding-bottom: 0.5rem;
+}
+.log-entry:last-child {
+    border-bottom: none;
+}
+.timestamp {
+    color: #64dfdf;
+    margin-right: 0.5rem;
+    text-shadow: 0 0 5px rgba(100, 223, 223, 0.3);
+}
+.person-name {
+    color: #7ee8fa;
+    font-weight: bold;
+    text-shadow: 0 0 5px rgba(126, 232, 250, 0.3);
+}
+.confidence {
+    color: #ffd166;
+    text-shadow: 0 0 5px rgba(255, 209, 102, 0.3);
+}
+.model-status {
+    padding: 0.5rem 1rem;
+    border-radius: 5px;
+    display: inline-block;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+.model-status.active {
+    background-color: #0f3460;
+    color: #7ee8fa;
+    border: 1px solid #2d4263;
+    text-shadow: 0 0 5px rgba(126, 232, 250, 0.3);
+}
+.model-status.inactive {
+    background-color: #3d0a0a;
+    color: #ff7f7f;
+    border: 1px solid #6e2323;
+    text-shadow: 0 0 5px rgba(255, 127, 127, 0.3);
+}
+h1, h5 {
+    color: #7ee8fa;
+    text-shadow: 0 0 10px rgba(126, 232, 250, 0.4);
+}
+p {
+    color: #e0e0e0;
+}
+.btn-outline-light {
+    border-color: #7ee8fa;
+    color: #7ee8fa;
+}
+.btn-outline-light:hover {
+    background-color: #7ee8fa;
+    color: #16213e;
+}
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1><i class="fas fa-video me-2"></i>Real-time Face Recognition</h1>
+                    <p class="mb-0">Detecting and recognizing faces in live video</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <a href="/dashboard" class="btn btn-outline-light">
+                        <i class="fas fa-home me-2"></i>Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="row">
+            <div class="col-md-8">
+                <div class="model-status" id="model-status">
+                    Checking model status...
+                </div>
+                
+                <div class="video-container">
+                    <img src="{{ url_for('video_feed') }}" class="video-feed" alt="Video Feed">
+                </div>
+
+                <div class="controls text-center">
+                    <a href="/stop_capture" class="btn btn-stop btn-lg">
+                        <i class="fas fa-stop-circle me-2"></i>Stop Recognition
+                    </a>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="status-panel">
+                    <p class="status-title"><i class="fas fa-chart-line me-2"></i>Recognition Stats</p>
+                    
+                    <div class="status-item">
+                        <span class="status-label">FPS:</span>
+                        <span class="status-value" id="fps-value">~30</span>
+                    </div>
+                    
+                    <div class="status-item">
+                        <span class="status-label">Detected Faces:</span>
+                        <span class="status-value" id="faces-value">0</span>
+                    </div>
+                    
+                    <div class="status-item">
+                        <span class="status-label">Recognition Mode:</span>
+                        <span class="status-value" id="mode-value">LBPH</span>
+                    </div>
+                    
+                    <div class="status-item">
+                        <span class="status-label">Last Recognized:</span>
+                        <span class="status-value" id="last-recognized">-</span>
+                    </div>
+                    
+                    <div class="status-item">
+                        <span class="status-label">Confidence:</span>
+                        <span class="status-value" id="confidence-value">-</span>
+                    </div>
+                    
+                    <div class="recognition-log" id="recognition-log">
+                        <div class="log-entry">
+                            <span class="timestamp">[00:00:00]</span>
+                            <span>Recognition started</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="info-container mt-4">
+                    <h5><i class="fas fa-info-circle me-2"></i>How It Works</h5>
+                    <p>The system is using computer vision to detect faces in the video feed and comparing them with the trained dataset to recognize individuals.</p>
+                    <p>The green boxes indicate high confidence matches, while red boxes represent lower confidence or unknown faces.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer mt-5">
+        <div class="container text-center">
+            <p>&copy; 2025 Face Recognition System | Fatima Abdul Raheem & Abdullah Shahzad</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const modelStatus = document.getElementById('model-status');
+            const fpsValue = document.getElementById('fps-value');
+            const facesValue = document.getElementById('faces-value');
+            const modeValue = document.getElementById('mode-value');
+            const lastRecognized = document.getElementById('last-recognized');
+            const confidenceValue = document.getElementById('confidence-value');
+            const recognitionLog = document.getElementById('recognition-log');
+            
+            // Check if model is loaded
+            fetch('/check_model')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.has_lbph) {
+                        modelStatus.textContent = 'LBPH Model Active';
+                        modelStatus.className = 'model-status active';
+                        modeValue.textContent = 'LBPH (OpenCV)';
+                    } else if (data.has_dlib) {
+                        modelStatus.textContent = 'DLIB Model Active';
+                        modelStatus.className = 'model-status active';
+                        modeValue.textContent = 'DLIB (face_recognition)';
+                    } else {
+                        modelStatus.textContent = 'No Model Available - Train a model first';
+                        modelStatus.className = 'model-status inactive';
+                        modeValue.textContent = 'None';
+                    }
+                });
+            
+            // Simulate log updates (in a real app, this would come from backend)
+            const simulateLogUpdates = () => {
+                const names = ['Unknown', 'Fatima', 'Abdullah'];
+                
+                setInterval(() => {
+                    // Random update to detection stats
+                    facesValue.textContent = Math.floor(Math.random() * 3);
+                    
+                    // Only add log entries occasionally
+                    if (Math.random() > 0.7) {
+                        const nameIndex = Math.floor(Math.random() * names.length);
+                        const name = names[nameIndex];
+                        const confidence = name === 'Unknown' ? 80 + Math.floor(Math.random() * 20) : 20 + Math.floor(Math.random() * 40);
+                        
+                        // Update last recognized
+                        if (name !== 'Unknown') {
+                            lastRecognized.textContent = name;
+                            confidenceValue.textContent = confidence + '%';
+                        }
+                        
+                        // Add log entry
+                        const now = new Date();
+                        const timestamp = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`;
+                        
+                        const logEntry = document.createElement('div');
+                        logEntry.className = 'log-entry';
+                        logEntry.innerHTML = `
+                            <span class="timestamp">[${timestamp}]</span>
+                            <span>Detected: </span>
+                            <span class="person-name">${name}</span>
+                            <span> (</span>
+                            <span class="confidence">${confidence}%</span>
+                            <span>)</span>
+                        `;
+                        
+                        recognitionLog.appendChild(logEntry);
+                        recognitionLog.scrollTop = recognitionLog.scrollHeight;
+                        
+                        // Keep log size manageable
+                        if (recognitionLog.children.length > 50) {
+                            recognitionLog.removeChild(recognitionLog.children[0]);
+                        }
+                    }
+                }, 1500);
+            };
+            
+            // Start the simulation
+            simulateLogUpdates();
+            
+            // Simulate FPS counter
+            setInterval(() => {
+                const fps = 28 + Math.floor(Math.random() * 5);
+                fpsValue.textContent = '~' + fps;
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

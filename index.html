@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Applications</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 50%, #16213e 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            color: #e0e0e0;
+            font-family: 'Arial', sans-serif;
+        }
+        .loading-container {
+            text-align: center;
+            max-width: 600px;
+            padding: 2.5rem;
+            background-color: rgba(20, 20, 40, 0.8);
+            border-radius: 15px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(126, 232, 250, 0.18);
+        }
+        .title {
+    font-size: 2.8rem;
+    margin-bottom: 1rem;
+    font-weight: bold;
+    color: #7ee8fa;
+    text-shadow: 0 0 15px rgba(126, 232, 250, 0.6);
+    background-image: linear-gradient(to right, #7ee8fa, #80d0c7);
+    background-clip: text;                
+    -webkit-background-clip: text;        
+    -webkit-text-fill-color: transparent; 
+}
+
+        .subtitle {
+            font-size: 1.6rem;
+            margin-bottom: 2rem;
+            color: #c6a0f6;
+            text-shadow: 0 0 10px rgba(198, 160, 246, 0.4);
+        }
+        .authors {
+            font-size: 1.2rem;
+            font-style: italic;
+            margin-bottom: 2rem;
+            color: #a5a5a5;
+        }
+        .progress-bar {
+            height: 12px;
+            width: 100%;
+            border-radius: 6px;
+            background-color: rgba(255, 255, 255, 0.1);
+            margin: 2rem 0;
+            overflow: hidden;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
+        }
+        .progress {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(to right, #7ee8fa, #80d0c7);
+            border-radius: 6px;
+            transition: width 0.5s ease;
+            box-shadow: 0 0 10px rgba(126, 232, 250, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+        .progress::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, 
+                        transparent, rgba(255, 255, 255, 0.4), transparent);
+            animation: progressShine 1.5s linear infinite;
+        }
+        @keyframes progressShine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        .enter-btn {
+            display: none;
+            padding: 12px 30px;
+            background: linear-gradient(to right, #00b4db, #0083b0);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 180, 219, 0.4);
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+        }
+        .enter-btn:hover {
+            background: linear-gradient(to right, #0083b0, #00b4db);
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(0, 180, 219, 0.6);
+        }
+        .face-icon {
+            font-size: 5rem;
+            margin-bottom: 1.5rem;
+            filter: drop-shadow(0 0 10px rgba(126, 232, 250, 0.6));
+        }
+        #loading-text {
+            color: #7ee8fa;
+            text-shadow: 0 0 5px rgba(126, 232, 250, 0.3);
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-container">
+        <div class="face-icon">👤</div>
+        <div class="title">AI Applications</div>
+        <div class="subtitle">Facial Recognition & Emotion Detection</div>
+        <div class="authors">By Fatima Abdul Raheem & Abdullah Shahzad</div>
+        
+        <div class="progress-bar">
+            <div class="progress" id="progress-bar"></div>
+        </div>
+        
+        <p id="loading-text">Initializing application...</p>
+        
+        <a href="/applications" class="btn btn-success btn-lg mt-4 enter-btn" id="enter-btn">Enter Application</a>
+    </div>
+
+    <script>
+        // Simulating loading progress
+        let progress = 0;
+        const progressBar = document.getElementById('progress-bar');
+        const loadingText = document.getElementById('loading-text');
+        const enterBtn = document.getElementById('enter-btn');
+        
+        const loadingMessages = [
+            "Initializing application...",
+            "Loading facial recognition models...",
+            "Preparing emotion detection...",
+            "Setting up interface...",
+            "Ready to launch!"
+        ];
+        
+        const interval = setInterval(() => {
+            progress += 5;
+            progressBar.style.width = progress + '%';
+            
+            if (progress <= 100) {
+                const messageIndex = Math.min(Math.floor(progress / 20), loadingMessages.length - 1);
+                loadingText.textContent = loadingMessages[messageIndex];
+            }
+            
+            if (progress >= 100) {
+                clearInterval(interval);
+                enterBtn.style.display = 'inline-block';
+            }
+        }, 200);
+    </script>
+</body>
+</html>

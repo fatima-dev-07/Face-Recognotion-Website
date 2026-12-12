@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Face Recognition Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+     body {
+    background-color: #121212;
+    font-family: 'Arial', sans-serif;
+    color: #e0e0e0;
+}
+.header {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    color: #e0e0e0;
+    padding: 1.5rem 0;
+    margin-bottom: 2rem;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+}
+.card {
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    height: 100%;
+    background-color: #1e1e30;
+    border: 1px solid #2d4263;
+}
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+    border: 1px solid #7ee8fa;
+}
+.card-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    color: #7ee8fa;
+    text-shadow: 0 0 15px rgba(126, 232, 250, 0.6);
+}
+.card-title {
+    font-weight: 600;
+    margin-bottom: 1rem;
+    color: #7ee8fa;
+    text-shadow: 0 0 5px rgba(126, 232, 250, 0.3);
+}
+.card-text {
+    color: #a5a5a5;
+    margin-bottom: 1.5rem;
+}
+.btn-primary {
+    background: linear-gradient(to right, #00b4db, #0083b0);
+    border: none;
+    color: white;
+    box-shadow: 0 4px 10px rgba(0, 180, 219, 0.3);
+    transition: all 0.3s ease;
+}
+.btn-primary:hover {
+    background: linear-gradient(to right, #0083b0, #00b4db);
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px rgba(0, 180, 219, 0.4);
+}
+.stats-card {
+    background-color: #1e1e30;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    border: 1px solid #2d4263;
+}
+.stats-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    color: #c6a0f6;
+    text-shadow: 0 0 5px rgba(198, 160, 246, 0.3);
+}
+.stats-value {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #7ee8fa;
+    text-shadow: 0 0 10px rgba(126, 232, 250, 0.4);
+}
+.stats-label {
+    font-size: 0.9rem;
+    color: #a5a5a5;
+}
+.footer {
+    background-color: #0f0f1a;
+    color: #a5a5a5;
+    padding: 1rem 0;
+    margin-top: 3rem;
+    border-top: 1px solid #2d4263;
+}
+h1, h3 {
+    color: #7ee8fa;
+    text-shadow: 0 0 10px rgba(126, 232, 250, 0.4);
+}
+.alert-info {
+    background-color: #16213e;
+    color: #64dfdf;
+    border-color: #2d4263;
+}
+.btn-outline-light {
+    border-color: #7ee8fa;
+    color: #7ee8fa;
+}
+.btn-outline-light:hover {
+    background-color: #7ee8fa;
+    color: #16213e;
+}
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1><i class="fas fa-user-shield me-2"></i>Face Recognition System</h1>
+                    <p class="mb-0">By Fatima Abdul Raheem & Abdullah Shahzad</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <a href="/" class="btn btn-outline-light">
+                        <i class="fas fa-home me-2"></i>Home
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Status Cards -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <p class="stats-title">People in Dataset</p>
+                    <h2 class="stats-value">{{ persons|length }}</h2>
+                    <p class="stats-label">Registered Faces</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <p class="stats-title">LBPH Model</p>
+                    <h2 class="stats-value">{{ "Active" if has_lbph else "Not Trained" }}</h2>
+                    <p class="stats-label">OpenCV Model Status</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <p class="stats-title">DLIB Model</p>
+                    <h2 class="stats-value">{{ "Active" if has_dlib else "Not Trained" }}</h2>
+                    <p class="stats-label">Face Recognition Model Status</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <p class="stats-title">System Status</p>
+                    <h2 class="stats-value">Ready</h2>
+                    <p class="stats-label">Camera & Processing Status</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Actions -->
+        <div class="row mb-5">
+            <div class="col-md-4 mb-4">
+                <div class="card text-center p-4">
+                    <div class="card-body">
+                        <div class="card-icon">
+                            <i class="fas fa-camera"></i>
+                        </div>
+                        <h5 class="card-title">Create Dataset</h5>
+                        <p class="card-text">Capture images for face recognition training. Add new people to the system.</p>
+                        <a href="/create_dataset" class="btn btn-primary">
+                            <i class="fas fa-plus-circle me-2"></i>Create Dataset
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card text-center p-4">
+                    <div class="card-body">
+                        <div class="card-icon">
+                            <i class="fas fa-brain"></i>
+                        </div>
+                        <h5 class="card-title">Train Model</h5>
+                        <p class="card-text">Train the recognition model on existing dataset for improved accuracy.</p>
+                        <a href="/train_model" class="btn btn-primary">
+                            <i class="fas fa-cogs me-2"></i>Train Model
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card text-center p-4">
+                    <div class="card-body">
+                        <div class="card-icon">
+                            <i class="fas fa-video"></i>
+                        </div>
+                        <h5 class="card-title">Face Recognition</h5>
+                        <p class="card-text">Start real-time face detection and recognition using trained models.</p>
+                        <a href="/start_detection" class="btn btn-primary">
+                            <i class="fas fa-play-circle me-2"></i>Start Detection
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Registered People -->
+        <h3 class="mb-4"><i class="fas fa-users me-2"></i>Registered People</h3>
+        <div class="row">
+            {% if persons %}
+                {% for person in persons %}
+                <div class="col-md-3 mb-4">
+                    <div class="card">
+                        <div class="card-body text-center">
+                            <div class="mb-3">
+                                <i class="fas fa-user-circle" style="font-size: 3rem; color: #764ba2;"></i>
+                            </div>
+                            <h5 class="card-title">{{ person }}</h5>
+                            <p class="card-text">
+                                <small class="text-muted">
+                                    Added to the system
+                                </small>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="col-12">
+                    <div class="alert alert-info" role="alert">
+                        <i class="fas fa-info-circle me-2"></i>No people registered in the system yet. Please create a dataset first.
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <footer class="footer mt-5">
+        <div class="container text-center">
+            <p>&copy; 2025 Face Recognition System | Fatima Abdul Raheem & Abdullah Shahzad</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

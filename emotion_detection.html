@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Emotion Detection</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #7ee8fa;
+            --secondary-color: #c6a0f6;
+            --bg-dark: #121212;
+            --bg-panel: #1e1e30;
+            --bg-header: #1a1a2e;
+            --text-light: #e0e0e0;
+            --border-color: #2d4263;
+            --highlight: #16213e;
+        }
+        
+        body {
+            background-color: var(--bg-dark);
+            font-family: 'Arial', sans-serif;
+            color: var(--text-light);
+            transition: all 0.3s ease;
+            overflow-x: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, var(--bg-header) 0%, #16213e 50%, #0f3460 100%);
+            color: var(--text-light);
+            padding: 1.5rem 0;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+            z-index: 100;
+        }
+        
+        .header::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(126, 232, 250, 0.1) 0%, rgba(0, 0, 0, 0) 70%);
+            animation: pulse 15s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.3; }
+            50% { transform: scale(1.5); opacity: 0.1; }
+            100% { transform: scale(1); opacity: 0.3; }
+        }
+        
+        .content-wrapper {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .video-container {
+            position: relative;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            background-color: #000;
+            margin-bottom: 2rem;
+            border: 2px solid var(--border-color);
+            transition: all 0.3s ease;
+            max-height: 600px;
+            display: flex;
+            justify-content: center;
+        }
+        
+        .video-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(126, 232, 250, 0.2);
+        }
+        
+        .video-feed {
+            width: 100%;
+            max-height: 600px;
+            height: auto;
+            display: block;
+            object-fit: contain;
+        }
+        
+        .status-panel {
+            background-color: var(--bg-panel);
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            border: 2px solid var(--border-color);
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+        }
+        
+        .status-panel:hover {
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+            border-color: var(--primary-color);
+        }
+        
+        .status-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--secondary-color);
+            text-shadow: 0 0 8px rgba(198, 160, 246, 0.3);
+        }
+        
+        .emotion-item {
+            display: flex;
+            align-items: center;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid rgba(45, 66, 99, 0.5);
+            transition: all 0.3s ease;
+        }
+        
+        .emotion-item:hover {
+            background-color: rgba(22, 33, 62, 0.5);
+            padding-left: 0.5rem;
+            border-radius: 5px;
+        }
+        
+        .emotion-item:last-child {
+            border-bottom: none;
+        }
+        
+        .emotion-label {
+            font-weight: 500;
+            color: #8ecae6;
+            flex: 1;
+        }
+        
+        .active-emotion {
+            color: var(--primary-color);
+            font-weight: 700;
+            text-shadow: 0 0 8px rgba(126, 232, 250, 0.5);
+            transform: scale(1.05);
+        }
+        
+        .btn-control {
+            background: linear-gradient(to right, #4158D0, #C850C0, #FFCC70);
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(198, 160, 246, 0.3);
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
+        }
+        
+        .btn-control::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to right, #FFCC70, #C850C0, #4158D0);
+            z-index: -1;
+            transition: opacity 0.5s ease-in-out;
+            opacity: 0;
+        }
+        
+        .btn-control:hover::before {
+            opacity: 1;
+        }
+        
+        .btn-control:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(198, 160, 246, 0.4);
+        }
+        
+        .btn-stop {
+            background: linear-gradient(to right, #ff416c, #ff4b2b);
+            box-shadow: 0 4px 15px rgba(255, 65, 108, 0.3);
+        }
+        
+        .btn-stop::before {
+            background: linear-gradient(to right, #ff4b2b, #ff416c);
+        }
+        
+        .footer {
+            background-color: #0f0f1a;
+            color: #a5a5a5;
+            padding: 1.5rem 0;
+            margin-top: 3rem;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .instructions {
+            background-color: var(--highlight);
+            border-radius: 15px;
+            padding: 1.8rem;
+            border: 2px solid var(--border-color);
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .instructions::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 150px;
+            height: 150px;
+            background: radial-gradient(circle, rgba(126, 232, 250, 0.1) 0%, rgba(0, 0, 0, 0) 70%);
+            border-radius: 50%;
+        }
+        
+        .instruction-item {
+            margin-bottom: 1rem;
+            padding-left: 2rem;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .instruction-item:before {
+            content: "•";
+            position: absolute;
+            left: 0.8rem;
+            color: var(--primary-color);
+            font-size: 1.2rem;
+        }
+        
+        .instruction-item:hover {
+            transform: translateX(5px);
+            color: var(--primary-color);
+        }
+        
+        h1, h2, h5 {
+            color: var(--primary-color);
+            text-shadow: 0 0 10px rgba(126, 232, 250, 0.4);
+        }
+        
+        .emotion-card {
+            background: linear-gradient(145deg, rgba(30, 30, 48, 0.9), rgba(15, 15, 30, 0.8));
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            height: 100%;
+        }
+        
+        .emotion-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(126, 232, 250, 0.15);
+            border-color: var(--primary-color);
+        }
+        
+        .emotion-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+            text-shadow: 0 0 15px rgba(126, 232, 250, 0.5);
+        }
+        
+        .emotion-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .emotion-description {
+            color: #a5a5a5;
+            font-size: 0.9rem;
+        }
+        
+        .nav-btn {
+            margin-top: 20px;
+            padding: 12px 24px;
+            background: transparent;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+            border-radius: 30px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+        
+        .nav-btn::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 0;
+            background-color: var(--primary-color);
+            z-index: -1;
+            transition: height 0.3s ease;
+        }
+        
+        .nav-btn:hover {
+            color: var(--highlight);
+        }
+        
+        .nav-btn:hover::after {
+            height: 100%;
+        }
+        
+        .app-logo {
+            font-size: 2.5rem;
+            margin-right: 1rem;
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        .emotion-stats {
+            width: 100%;
+            height: 10px;
+            background-color: rgba(30, 30, 48, 0.5);
+            border-radius: 5px;
+            margin-top: 5px;
+            overflow: hidden;
+            flex: 2;
+            margin-left: 15px;
+        }
+        
+        .emotion-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            border-radius: 5px;
+            transition: width 0.5s ease-in-out;
+        }
+        
+        .features-list {
+            margin-top: 1rem;
+        }
+        
+        .feature-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.8rem;
+        }
+        
+        .feature-icon {
+            margin-right: 1rem;
+            color: var(--secondary-color);
+            font-size: 1.2rem;
+        }
+        
+        .current-emotion {
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-align: center;
+            margin: 20px 0;
+            color: var(--primary-color);
+            text-shadow: 0 0 15px rgba(126, 232, 250, 0.5);
+            transition: all 0.3s ease;
+            min-height: 60px;
+        }
+        
+        .gesture-recognition {
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .gesture-icon {
+            font-size: 2rem;
+            margin: 0 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .gesture-icon.active {
+            transform: scale(1.5);
+            color: var(--primary-color);
+            text-shadow: 0 0 15px rgba(126, 232, 250, 0.7);
+        }
+        
+        .loading-animation {
+            display: inline-block;
+            position: relative;
+            width: 80px;
+            height: 80px;
+            margin: 0 auto;
+        }
+        
+        .loading-animation div {
+            position: absolute;
+            top: 33px;
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            animation-timing-function: cubic-bezier(0, 1, 1, 0);
+        }
+        
+        .loading-animation div:nth-child(1) {
+            left: 8px;
+            animation: loading1 0.6s infinite;
+        }
+        
+        .loading-animation div:nth-child(2) {
+            left: 8px;
+            animation: loading2 0.6s infinite;
+        }
+        
+        .loading-animation div:nth-child(3) {
+            left: 32px;
+            animation: loading2 0.6s infinite;
+        }
+        
+        .loading-animation div:nth-child(4) {
+            left: 56px;
+            animation: loading3 0.6s infinite;
+        }
+        
+        @keyframes loading1 {
+            0% { transform: scale(0); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes loading2 {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(24px, 0); }
+        }
+        
+        @keyframes loading3 {
+            0% { transform: scale(1); }
+            100% { transform: scale(0); }
+        }
+        
+        @media (max-width: 991px) {
+            .video-container {
+                max-height: 400px;
+            }
+            
+            .video-feed {
+                max-height: 400px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-brain app-logo text-primary"></i>
+                        <div>
+                            <h1>AI Emotion Detection</h1>
+                            <p class="mb-0">Analyze facial expressions with advanced machine learning</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 text-end">
+                    <a href="/dashboard" class="btn btn-control me-2">
+                        <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                    </a>
+                    <a href="/applications" class="btn btn-control">
+                        <i class="fas fa-th-large me-2"></i>Apps
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="content-wrapper">
+        <div class="row">
+            <!-- Main video feed column -->
+            <div class="col-lg-8">
+                <div class="video-container">
+                    <img src="{{ url_for('video_feed') }}" class="video-feed" alt="Video Feed">
+                </div>
+                
+                <div id="emotionDisplay" class="current-emotion">
+                    Analyzing your emotion...
+                </div>
+                
+                <div class="gesture-recognition">
+                    <div class="mb-2">Recognized Gestures:</div>
+                    <i class="fas fa-thumbs-up gesture-icon" id="thumbsUp"></i>
+                    <i class="fas fa-thumbs-down gesture-icon" id="thumbsDown"></i>
+                    <i class="fas fa-hand gesture-icon" id="openHand"></i>
+                    <i class="fas fa-hand-pointer gesture-icon" id="pointing"></i>
+                </div>
+
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <div class="emotion-card text-center">
+                            <i class="fas fa-smile emotion-icon"></i>
+                            <div class="emotion-name">Real-time</div>
+                            <div class="emotion-description">Instantaneous emotion analysis of facial expressions</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="emotion-card text-center">
+                            <i class="fas fa-chart-line emotion-icon"></i>
+                            <div class="emotion-name">Accurate</div>
+                            <div class="emotion-description">High precision detection using deep learning models</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="emotion-card text-center">
+                            <i class="fas fa-bolt emotion-icon"></i>
+                            <div class="emotion-name">Fast</div>
+                            <div class="emotion-description">Optimized algorithms for responsive feedback</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="status-panel text-center">
+                    <a href="/stop_capture" class="btn btn-stop btn-lg">
+                        <i class="fas fa-stop-circle me-2"></i>Stop Emotion Detection
+                    </a>
+                    <a href="/dashboard" class="nav-btn ms-3">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Sidebar column -->
+            <div class="col-lg-4">
+                <div class="status-panel mb-4">
+                    <p class="status-title"><i class="fas fa-brain me-2"></i>How It Works</p>
+                    <p>The system analyzes your facial expressions in real-time using a combination of computer vision and deep learning models. Each frame is processed to identify key facial landmarks which are then used to determine your emotional state.</p>
+                    
+                    <div class="features-list">
+                        <div class="feature-item">
+                            <i class="fas fa-check-circle feature-icon"></i>
+                            <span>DeepFace emotion recognition</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-check-circle feature-icon"></i>
+                            <span>MediaPipe facial landmarks</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-check-circle feature-icon"></i>
+                            <span>Real-time processing</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-check-circle feature-icon"></i>
+                            <span>Multi-emotion classification</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-check-circle feature-icon"></i>
+                            <span>Gesture recognition</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="status-panel mb-4">
+                    <p class="status-title"><i class="fas fa-list-alt me-2"></i>Emotion Analysis</p>
+                    
+                    <div class="emotion-item">
+                        <span class="emotion-label" id="happy-label">Happy</span>
+                        <div class="emotion-stats">
+                            <div class="emotion-bar" id="happy-bar" style="width: 10%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="emotion-item">
+                        <span class="emotion-label" id="sad-label">Sad</span>
+                        <div class="emotion-stats">
+                            <div class="emotion-bar" id="sad-bar" style="width: 10%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="emotion-item">
+                        <span class="emotion-label" id="angry-label">Angry</span>
+                        <div class="emotion-stats">
+                            <div class="emotion-bar" id="angry-bar" style="width: 10%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="emotion-item">
+                        <span class="emotion-label" id="surprised-label">Surprised</span>
+                        <div class="emotion-stats">
+                            <div class="emotion-bar" id="surprised-bar" style="width: 10%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="emotion-item">
+                        <span class="emotion-label" id="fearful-label">Fearful</span>
+                        <div class="emotion-stats">
+                            <div class="emotion-bar" id="fearful-bar" style="width: 10%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="emotion-item">
+                        <span class="emotion-label" id="disgusted-label">Disgusted</span>
+                        <div class="emotion-stats">
+                            <div class="emotion-bar" id="disgusted-bar" style="width: 10%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="emotion-item">
+                        <span class="emotion-label" id="neutral-label">Neutral</span>
+                        <div class="emotion-stats">
+                            <div class="emotion-bar" id="neutral-bar" style="width: 10%"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="instructions">
+                    <h5 class="mb-3"><i class="fas fa-lightbulb me-2"></i>Tips for Better Detection</h5>
+                    
+                    <div class="instruction-item">
+                        Ensure your face is clearly visible and well-lit
+                    </div>
+                    
+                    <div class="instruction-item">
+                        Position yourself centrally in the frame
+                    </div>
+                    
+                    <div class="instruction-item">
+                        Try expressing different emotions to test detection
+                    </div>
+                    
+                    <div class="instruction-item">
+                        For thumbs up gesture, raise your thumb clearly
+                    </div>
+                    
+                    <div class="instruction-item">
+                        Remove glasses or objects blocking facial features
+                    </div>
+                    
+                    <div class="instruction-item">
+                        Keep a consistent distance from the camera
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6 text-center text-md-start">
+                    <p>&copy; 2025 AI Face Recognition System</p>
+                </div>
+                <div class="col-md-6 text-center text-md-end">
+                    <a href="/dashboard" class="text-decoration-none me-3" style="color: #7ee8fa;">Dashboard</a>
+                    <a href="/applications" class="text-decoration-none me-3" style="color: #7ee8fa;">Applications</a>
+                    <a href="/" class="text-decoration-none" style="color: #7ee8fa;">Home</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Emotion and gesture state
+            let currentEmotion = '';
+            let currentGesture = '';
+            
+            // Elements
+            const emotionDisplay = document.getElementById('emotionDisplay');
+            const thumbsUp = document.getElementById('thumbsUp');
+            const thumbsDown = document.getElementById('thumbsDown');
+            const openHand = document.getElementById('openHand');
+            const pointing = document.getElementById('pointing');
+            
+            // Mapping of emotion names
+            const emotionMapping = {
+                'happy': 'Happy 😊',
+                'sad': 'Sad 😢',
+                'angry': 'Angry 😠',
+                'surprised': 'Surprised 😲',
+                'fear': 'Fearful 😨',
+                'disgust': 'Disgusted 🤢',
+                'neutral': 'Neutral 😐',
+                'fearful': 'Fearful 😨',
+                'disgusted': 'Disgusted 🤢'
+            };
+            
+            // Default emotion percentages
+            const defaultEmotionPercentages = {
+                'happy': 10,
+                'sad': 10,
+                'angry': 10,
+                'surprised': 10,
+                'fearful': 10,
+                'disgusted': 10,
+                'neutral': 10
+            };
+            
+            let emotionPercentages = {...defaultEmotionPercentages};
+            
+            // Function to fetch current emotion
+            function fetchCurrentEmotion() {
+                fetch('/get_current_emotion')
+                    .then(response => response.json())
+                    .then(data => {
+                        if(data.emotion && data.emotion.toLowerCase() !== "analyzing...") {
+                            // Handle emotion
+                            const emotion = data.emotion.toLowerCase();
+                            updateEmotionDisplay(emotion);
+                            
+                            // Handle gesture
+                            if(data.gesture) {
+                                updateGestureDisplay(data.gesture);
+                            } else {
+                                // Reset gesture if not provided
+                                resetGestures();
+                            }
+                            
+                            // Handle emotion percentages if available
+                            if(data.emotion_scores) {
+                                updateEmotionPercentages(data.emotion_scores);
+                            } else {
+                                // Simulate percentages by boosting the current emotion
+                                simulateEmotionPercentages(emotion);
+                            }
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error fetching emotion:', error);
+                        // Reset to defaults on error
+                        resetEmotionBars();
+                    });
+            }
+            
+            // Function to update emotion display
+            function updateEmotionDisplay(emotion) {
+                if (emotion !== currentEmotion) {
+                    currentEmotion = emotion;
+                    
+                    // Update main emotion display
+                    const displayText = emotionMapping[emotion] || emotion.charAt(0).toUpperCase() + emotion.slice(1);
+                    emotionDisplay.textContent = displayText;
+                    emotionDisplay.classList.add('emotion-highlight');
+                    
+                    // Reset all labels
+                    document.querySelectorAll('.emotion-label').forEach(label => {
+                        label.classList.remove('active-emotion');
+                    });
+                    
+                    // Activate the current emotion label
+                    const emotionLabel = document.getElementById(`${emotion}-label`);
+                    if (emotionLabel) {
+                        emotionLabel.classList.add('active-emotion');
+                    }
+                    
+                    // Remove highlight class after animation
+                    setTimeout(() => {
+                        emotionDisplay.classList.remove('emotion-highlight');
+                    }, 1000);
+                }
+            }
+            
+            // Function to update gesture display
+            function updateGestureDisplay(gesture) {
+                if (gesture !== currentGesture) {
+                    currentGesture = gesture;
+                    
+                    // Reset all gesture icons
+                    resetGestures();
+                    
+                    // Activate the current gesture
+                    if (gesture === 'thumbs_up') {
+                        thumbsUp.classList.add('active');
+                    } else if (gesture === 'thumbs_down') {
+                        thumbsDown.classList.add('active');
+                    } else if (gesture === 'open_hand') {
+                        openHand.classList.add('active');
+                    } else if (gesture === 'pointing') {
+                        pointing.classList.add('active');
+                    }
+                }
+            }
+            
+            // Function to reset all gesture icons
+            function resetGestures() {
+                thumbsUp.classList.remove('active');
+                thumbsDown.classList.remove('active');
+                openHand.classList.remove('active');
+                pointing.classList.remove('active');
+                currentGesture = '';
+            }
+            
+            // Function to update emotion percentages
+            function updateEmotionPercentages(scores) {
+                for (const [emotion, score] of Object.entries(scores)) {
+                    const percentage = Math.max(10, Math.round(score * 100));
+                    emotionPercentages[emotion.toLowerCase()] = percentage;
+                    
+                    // Update the bar
+                    const bar = document.getElementById(`${emotion.toLowerCase()}-bar`);
+                    if (bar) {
+                        bar.style.width = `${percentage}%`;
+                    }
+                }
+            }
+            
+            // Function to simulate percentages by boosting the current emotion
+            function simulateEmotionPercentages(currentEmotion) {
+                // Reset percentages
+                emotionPercentages = {...defaultEmotionPercentages};
+                
+                // Boost the current emotion
+                emotionPercentages[currentEmotion] = 80;
+                
+                // Update all bars
+                for (const [emotion, percentage] of Object.entries(emotionPercentages)) {
+                    const bar = document.getElementById(`${emotion}-bar`);
+                    if (bar) {
+                        bar.style.width = `${percentage}%`;
+                    }
+                }
+            }
+            
+            // Function to reset emotion bars to default
+            function resetEmotionBars() {
+                for (const emotion of Object.keys(defaultEmotionPercentages)) {
+                    const bar = document.getElementById(`${emotion}-bar`);
+                    if (bar) {
+                        bar.style.width = '10%';
+                    }
+                }
+            }
+            
+            // Start fetching emotion data
+            fetchCurrentEmotion();
+            
+            // Update emotion data every 1 second
+            setInterval(fetchCurrentEmotion, 1000);
+        });

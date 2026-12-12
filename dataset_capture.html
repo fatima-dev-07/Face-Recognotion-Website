@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dataset Capture - Face Recognition</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+ body {
+    background-color: #121212;
+    font-family: 'Arial', sans-serif;
+    color: #e0e0e0;
+}
+.header {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    color: #e0e0e0;
+    padding: 1.5rem 0;
+    margin-bottom: 2rem;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+}
+.video-container {
+    position: relative;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    background-color: #000;
+    margin-bottom: 2rem;
+    border: 1px solid #2d4263;
+}
+.video-feed {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+.controls {
+    background-color: #1e1e30;
+    padding: 1.5rem;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+    margin-bottom: 2rem;
+    border: 1px solid #2d4263;
+}
+.btn-capture {
+    background: linear-gradient(to right, #11998e, #38ef7d);
+    border: none;
+    color: white;
+    font-weight: 600;
+    padding: 0.75rem 1.5rem;
+    border-radius: 50px;
+    margin-bottom: 1rem;
+    box-shadow: 0 4px 10px rgba(17, 153, 142, 0.3);
+    transition: all 0.3s ease;
+}
+.btn-capture:hover {
+    background: linear-gradient(to right, #38ef7d, #11998e);
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 6px 15px rgba(17, 153, 142, 0.4);
+}
+.btn-finish {
+    background: linear-gradient(to right, #ff416c, #ff4b2b);
+    border: none;
+    color: white;
+    font-weight: 600;
+    padding: 0.75rem 1.5rem;
+    border-radius: 50px;
+    box-shadow: 0 4px 10px rgba(255, 65, 108, 0.3);
+    transition: all 0.3s ease;
+}
+.btn-finish:hover {
+    background: linear-gradient(to right, #ff4b2b, #ff416c);
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px rgba(255, 65, 108, 0.4);
+}
+.capture-count {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    color: #7ee8fa;
+    text-shadow: 0 0 10px rgba(126, 232, 250, 0.4);
+}
+.guidelines {
+    background-color: #16213e;
+    border-radius: 10px;
+    padding: 1.5rem;
+    border: 1px solid #2d4263;
+}
+.guideline-item {
+    margin-bottom: 0.75rem;
+    color: #e0e0e0;
+}
+.footer {
+    background-color: #0f0f1a;
+    color: #a5a5a5;
+    padding: 1rem 0;
+    margin-top: 3rem;
+    border-top: 1px solid #2d4263;
+}
+.person-info {
+    background-color: #1e1e30;
+    padding: 1rem;
+    border-radius: 10px;
+    margin-bottom: 1rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    border: 1px solid #2d4263;
+}
+.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(10, 10, 20, 0.8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    display: none;
+    backdrop-filter: blur(5px);
+}
+.spinner-border {
+    width: 3rem;
+    height: 3rem;
+    color: #7ee8fa;
+}
+h1, h5 {
+    color: #7ee8fa;
+    text-shadow: 0 0 10px rgba(126, 232, 250, 0.4);
+}
+.text-success {
+    color: #38ef7d !important;
+}
+.alert-warning {
+    background-color: #2b2d42;
+    color: #ffd166;
+    border-color: #3d3c2b;
+}
+.btn-primary {
+    background: linear-gradient(to right, #00b4db, #0083b0);
+    border: none;
+    color: white;
+    box-shadow: 0 4px 10px rgba(0, 180, 219, 0.3);
+    transition: all 0.3s ease;
+}
+.btn-primary:hover {
+    background: linear-gradient(to right, #0083b0, #00b4db);
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px rgba(0, 180, 219, 0.4);
+}
+.btn-outline-light {
+    border-color: #7ee8fa;
+    color: #7ee8fa;
+}
+.btn-outline-light:hover {
+    background-color: #7ee8fa;
+    color: #16213e;
+}
+    </style>
+</head>
+<body>
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="spinner-border" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+
+    <header class="header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1><i class="fas fa-camera me-2"></i>Dataset Capture</h1>
+                    <p class="mb-0">Capturing images for {{ person_name }}</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <a href="/dashboard" class="btn btn-outline-light">
+                        <i class="fas fa-home me-2"></i>Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="row">
+            <div class="col-md-8">
+                <div class="person-info">
+                    <h5><i class="fas fa-user me-2"></i>Capturing for: {{ person_name }}</h5>
+                </div>
+
+                <div class="video-container">
+                    <img src="{{ url_for('video_feed') }}" class="video-feed" alt="Video Feed">
+                </div>
+
+                <div class="controls text-center">
+                    <div class="capture-count" id="capture-count">Captures: 0</div>
+                    
+                    <button class="btn btn-capture btn-lg" id="capture-btn">
+                        <i class="fas fa-camera me-2"></i>Capture Image
+                    </button>
+                    
+                    <div class="mt-3">
+                        <a href="/stop_capture" class="btn btn-finish btn-lg">
+                            <i class="fas fa-check-circle me-2"></i>Finish Capturing
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="guidelines">
+                    <h5 class="mb-3">Capture Guidelines</h5>
+                    
+                    <div class="guideline-item">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        <span>Ensure good lighting on the face</span>
+                    </div>
+                    
+                    <div class="guideline-item">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        <span>Capture from different angles</span>
+                    </div>
+                    
+                    <div class="guideline-item">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        <span>Include different expressions</span>
+                    </div>
+                    
+                    <div class="guideline-item">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        <span>Capture at least 10-20 images</span>
+                    </div>
+                    
+                    <div class="guideline-item">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        <span>Keep a consistent distance</span>
+                    </div>
+                    
+                    <div class="guideline-item">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        <span>Avoid rapid movements</span>
+                    </div>
+                    
+                    <div class="alert alert-warning mt-3" role="alert">
+                        <i class="fas fa-exclamation-triangle me-2"></i>More images result in better recognition accuracy.
+                    </div>
+                </div>
+                
+                <div class="mt-4 text-center">
+                    <a href="/train_model" class="btn btn-primary">
+                        <i class="fas fa-brain me-2"></i>Proceed to Training
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer mt-5">
+        <div class="container text-center">
+            <p>&copy; 2025 Face Recognition System | Fatima Abdul Raheem & Abdullah Shahzad</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const captureBtn = document.getElementById('capture-btn');
+            const captureCount = document.getElementById('capture-count');
+            const loadingOverlay = document.getElementById('loading-overlay');
+            let count = 0;
+            
+            captureBtn.addEventListener('click', function() {
+                // Show loading overlay
+                loadingOverlay.style.display = 'flex';
+                
+                // Send capture request
+                fetch('/capture_image', {
+                    method: 'POST'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        count = data.count;
+                        captureCount.textContent = `Captures: ${count}`;
+                        
+                        // Play capture sound
+                        const audio = new Audio('data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4LjI5LjEwMAAAAAAAAAAAAAAA//tQwAAAAAAAAAAAAAAAAAAAAAAASW5mbwAAAA8AAAASAAAeMwAUFBQUFCgUFBQUFBQ8PDw8PDw8VFRUVFRUaGhoaGhoaHx8fHx8fHx8fJiYmJiYmKysrKysrKy4uLi4uLjMzMzMzMzM5OTk5OTk8PDw8PDw8PDw//////////////////////////8AAAAATGF2YzU4LjU0AAAAAAAAAAAAAAAAJAXgAAAAAAAAHjOZTf9/AAAAAAAAAAAAAAAAAAAAAP/7UMQAAAdsUkEJGliQ7IGrAGigBAAmQIECBAgQsCAIAgCJH5dQEIQiDrJkyCJAG0IAgCAMXe7u7vd7u/3d7vd3u7/d3u7u93u7u93u7vd3u73d7u93d7vd3u7u93u7vd3u73d7u93u7vd3e7vd7u7u93u7vd3u73d7u93d7vd3u7vd3e7vd7u7vd3u7/d3u7vd3u93d7u73d7vd3u7vd3e7vd3u7vd3u7/d3u7vd3u93d7u73d7vd3u7vd3e7vd3u7vd3u7/d3u7vd3u/3d7u93d7vd3u7vd3e7vd3u7vd3u7/d3u7vd3e73d7u93u7vd3e7vd3u7vdyQAh+QAB39/AAACAKBQKBQKB9fQKCQiEQIECFH5dSEIRCDrJkyCJAC0IQCDgYf7u7vd3e7vd3u7u93u7vd3u73d7u73d7u7vd3u7vd3e7vd3u7u93u7vd3u73d7u93d3u93u7vd3u7u93u7vd3u73d7u93d7vd3u7vd3e7vd3u7vd3u7/d3u7vd3u93d7u73d7vd3u7vd3e7vd3u7vd3u7/d3u7vd3u73d7u93d7vd3u7vd3e7vd3u7vd3u7/d3u7vd3u73d7u93d7vd3u7vd3e7vd3u7vdyQAh+QAB3AQOCAQKBRKBQKB9fQIDAYCQQIECFH5dSEIRCDrJkyCJAC0IQCDgYf7u7vd3u73d7u93d7u7vd3u7vd3e7vd3u7u93u7vd3u73d7u93d7vd3e7vd3u7vd3u7/d3u7vd3u93d7u73d7vd3u7vd3e7vd3u7vd3u7/d3u7vd3u93d7u73d7vd3u7vd3e7vd3u7vd3u7/d3u7vd3u93d7u73d7vd3u7vd3e7vd3u7vd3u7/d3u7vd3u93d7u73d7vd3u7vd3e7vd3u7vdyQAh+QAACYH7+AQEAgMBgIBAIB9AQCAQCA');
+                        audio.play();
+                        
+                        // Flash effect
+                        const flash = document.createElement('div');
+                        flash.style.position = 'fixed';
+                        flash.style.top = '0';
+                        flash.style.left = '0';
+                        flash.style.width = '100%';
+                        flash.style.height = '100%';
+                        flash.style.backgroundColor = 'white';
+                        flash.style.opacity = '0.8';
+                        flash.style.zIndex = '9998';
+                        document.body.appendChild(flash);
+                        
+                        setTimeout(() => {
+                            document.body.removeChild(flash);
+                        }, 150);
+                    }
+                    
+                    // Hide loading overlay
+                    loadingOverlay.style.display = 'none';
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    
+                    // Hide loading overlay
+                    loadingOverlay.style.display = 'none';
+                    
+                    alert('Error capturing image. Please try again.');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
